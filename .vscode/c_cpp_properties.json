@@ -1,0 +1,87 @@
+{
+    "configurations": [
+        {
+            "name": "STM32-ARM (Windows)",
+            "includePath": [
+                "${workspaceFolder}/targets/nucleo_g474re/cmsis/Device/ST/STM32G4xx/Include",
+                "${workspaceFolder}/targets/nucleo_g474re/cmsis/Include",
+                "${workspaceFolder}/third_party/etl/include",
+                "${workspaceFolder}/app/inc",
+                "${workspaceFolder}/interfaces",
+                "${workspaceFolder}/targets/nucleo_g474re",
+                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc"
+            ],
+            "defines": [
+                "STM32",
+                "STM32G474xx",
+                "STM32G474RETx",
+                "STM32G4"
+            ],
+            "compileCommands": "${workspaceFolder}/out/App/compile_commands.json",
+            "compilerPath": "C:/.Programy/Arm GNU Toolchain arm-none-eabi/13.2 Rel1/bin/arm-none-eabi-g++.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "windows-gcc-arm"
+        },
+        {
+            "name": "Win32-Tests",
+            "includePath": [
+                "${workspaceFolder}/third_party/etl/include",
+                "${workspaceFolder}/app/inc",
+                "${workspaceFolder}/interfaces",
+                "${workspaceFolder}/tests/host"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNIT_TEST"
+            ],
+            "compileCommands": "${workspaceFolder}/out/HostTests/compile_commands.json",
+            "compilerPath": "C:/.Programy/msys64/ucrt64/bin/g++.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "windows-gcc-x64"
+        },
+        {
+            "name": "STM32-ARM (DevContainer Linux)",
+            "includePath": [
+                "${workspaceFolder}/targets/nucleo_g474re/cmsis/Device/ST/STM32G4xx/Include",
+                "${workspaceFolder}/targets/nucleo_g474re/cmsis/Include",
+                "${workspaceFolder}/third_party/etl/include",
+                "${workspaceFolder}/app/inc",
+                "${workspaceFolder}/interfaces",
+                "${workspaceFolder}/targets/nucleo_g474re",
+                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc"
+            ],
+            "defines": [
+                "STM32",
+                "STM32G474xx",
+                "STM32G474RETx",
+                "STM32G4"
+            ],
+            "compileCommands": "${workspaceFolder}/out/App/compile_commands.json",
+            "compilerPath": "/usr/bin/arm-none-eabi-g++",
+            "cStandard": "c11",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "linux-gcc-arm"
+        },
+        {
+            "name": "Linux-Tests (DevContainer)",
+            "includePath": [
+                "${workspaceFolder}/third_party/etl/include",
+                "${workspaceFolder}/app/inc",
+                "${workspaceFolder}/interfaces",
+                "${workspaceFolder}/tests/host"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNIT_TEST"
+            ],
+            "compileCommands": "${workspaceFolder}/out/HostTests/compile_commands.json",
+            "compilerPath": "/usr/bin/g++",
+            "cStandard": "c11",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "linux-gcc-x64"
+        }
+    ],
+    "version": 4
+}

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Lightweight Conventional Commits & AI-signature gate
+MSG_FILE="$1"
+FIRST_LINE="$(head -n 1 "$MSG_FILE" | tr -d '\r')"
+
+# Allow Git-generated merge and revert commits
+if [[ "$FIRST_LINE" =~ ^(Merge|Revert)[[:space:]] ]]; then
+    exit 0
+fi
+
+PATTERN='^(feat|fix|docs|refactor|test|build|ci|chore|perf|style)(\([a-zA-Z0-9._/-]+\))?!?: .{3,}$'
+if ! [[ "$FIRST_LINE" =~ $PATTERN ]]; then
+    cat >&2 <<'EOF'
+ERROR [commit-msg]: Commit message must follow Conventional Commits.
+  Format:  <type>(<optional-scope>): <short description>
+  Types:   feat | fix | docs | refactor | test | build | ci | chore | perf | style
+  Example: feat(clocks): configure HSE 24MHz + PLL to 170MHz in Boost mode
+EOF
+    exit 1
+fi
+
+if grep -qiE '^(Co-Authored-By:|Generated with (Claude|Gemini))' "$MSG_FILE"; then
+    echo "ERROR [commit-msg]: Remove AI tool signatures / Co-Authored-By trailers before committing." >&2
+    exit 1
+fi
+
+exit 0

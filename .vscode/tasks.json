@@ -1,0 +1,312 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "App Build",
+            "type": "shell",
+            "command": "cmake --build ./out/App --config Debug --target embedded_cpp_fw -v",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "App Rebuild",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "App Clean",
+                "App Build"
+            ],
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "All Rebuild CMake App",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "CMake Rebuild config",
+                "App Build"
+            ],
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "App Clean",
+            "type": "shell",
+            "command": "cmake --build ./out/App --target clean",
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "CMake update config",
+            "type": "shell",
+            "command": "cmake -DTARGET=nucleo_g474re -DCMAKE_BUILD_TYPE:STRING=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS:BOOL=TRUE --no-warn-unused-cli -S. -B./out/App -G Ninja",
+            "group": {
+                "kind": "build"
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "CMake Rebuild config",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "CMake delete out",
+                "CMake update config"
+            ],
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "CMake delete out",
+            "type": "shell",
+            "command": "cmake -E rm -rf out/App",
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "Host Tests Configure",
+            "type": "shell",
+            "command": "cmake -DBUILD_HOST_TESTS=ON -S. -B./out/HostTests -G Ninja",
+            "group": {
+                "kind": "test"
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "Host Tests Build",
+            "type": "shell",
+            "command": "cmake --build ./out/HostTests",
+            "group": {
+                "kind": "test"
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "Host Tests Run",
+            "type": "shell",
+            "command": "ctest --test-dir ./out/HostTests --output-on-failure",
+            "group": {
+                "kind": "test"
+            }
+        },
+        {
+            "label": "Host Tests All",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "Host Tests Configure",
+                "Host Tests Build",
+                "Host Tests Run"
+            ],
+            "group": {
+                "kind": "test"
+            }
+        },
+        {
+            "label": "Docs Build (Doxygen)",
+            "type": "shell",
+            "command": "doxygen",
+            "group": {
+                "kind": "build"
+            }
+        },
+        {
+            "label": "HW Tests Configure (ARM)",
+            "type": "shell",
+            "command": "cmake -DTARGET=nucleo_g474re -DBUILD_HW_TESTS=ON -DCMAKE_BUILD_TYPE:STRING=Debug -S. -B./out/HwTests -G Ninja",
+            "group": {
+                "kind": "test"
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "HW Tests Build (ARM)",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "HW Tests Configure (ARM)"
+            ],
+            "type": "shell",
+            "command": "cmake --build ./out/HwTests --target hw_tests",
+            "group": {
+                "kind": "test"
+            },
+            "problemMatcher": {
+                "base": "$gcc"
+            }
+        },
+        {
+            "label": "[Docker] App Build",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "app"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "app"
+                ]
+            },
+            "group": "build",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "[Docker] App Rebuild",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "rebuild"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "rebuild"
+                ]
+            },
+            "group": "build",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "[Docker] Clean",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "clean"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "clean"
+                ]
+            },
+            "group": "build",
+            "problemMatcher": []
+        },
+        {
+            "label": "[Docker] Host Tests (GoogleTest)",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "host-tests"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "host-tests"
+                ]
+            },
+            "group": "test",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "[Docker] HW Tests (ARM)",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "hw-tests"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "hw-tests"
+                ]
+            },
+            "group": "test",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "[Docker] Full CI Check (All)",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\docker_build.bat",
+                "all"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/docker_build.sh",
+                    "all"
+                ]
+            },
+            "group": "build",
+            "problemMatcher": [
+                "$gcc"
+            ]
+        },
+        {
+            "label": "[Docker] Export Image Archive",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\export_image.bat"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/export_image.sh"
+                ]
+            },
+            "group": "none",
+            "problemMatcher": []
+        },
+        {
+            "label": "[Docker] Import Image Archive",
+            "type": "process",
+            "command": "cmd.exe",
+            "args": [
+                "/c",
+                "${workspaceFolder}\\.devcontainer\\import_image.bat"
+            ],
+            "linux": {
+                "command": "bash",
+                "args": [
+                    "${workspaceFolder}/.devcontainer/import_image.sh"
+                ]
+            },
+            "group": "none",
+            "problemMatcher": []
+        }
+    ]
+}

@@ -1,0 +1,65 @@
+name: Deploy Docs to GitHub Pages
+
+# Enable once in GitHub repo settings:
+# Settings -> Pages -> Build and deployment -> Source: GitHub Actions
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "Doxyfile"
+      - "README.md"
+      - "docs/**"
+      - "app/inc/**"
+      - "interfaces/**"
+      - "targets/*/drivers/inc/**"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy Doxygen HTML
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen curl
+
+      - name: Fetch doxygen-awesome-css (v2.5.0)
+        run: |
+          mkdir -p out/theme
+          curl -fsSL \
+            https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/v2.5.0/doxygen-awesome.css \
+            -o out/theme/doxygen-awesome.css
+
+      - name: Build Doxygen HTML
+        run: |
+          (cat Doxyfile; echo "HTML_EXTRA_STYLESHEET = out/theme/doxygen-awesome.css") | doxygen -
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out/docs/html
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

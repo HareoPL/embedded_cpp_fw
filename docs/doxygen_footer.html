@@ -1,0 +1,46 @@
+<!-- start footer part -->
+<!--BEGIN GENERATE_TREEVIEW-->
+<div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
+  <ul>
+    $navpath
+    <li class="footer">$generatedby <a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion </li>
+  </ul>
+</div>
+<!--END GENERATE_TREEVIEW-->
+<!--BEGIN !GENERATE_TREEVIEW-->
+<hr class="footer"/><address class="footer"><small>
+$generatedby&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="$relpath^doxygen.svg" width="104" height="31" alt="doxygen"/></a> $doxygenversion
+</small></address>
+<!--END !GENERATE_TREEVIEW-->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  if (typeof mermaid === "undefined") {
+    return;
+  }
+  const mermaidRe = /^\s*(flowchart|graph|sequenceDiagram|stateDiagram(?:-v2)?|classDiagram|erDiagram|gantt|pie|gitGraph|mindmap)\b/;
+  const targets = [];
+  document.querySelectorAll("div.fragment").forEach(function (frag) {
+    const lines = Array.from(frag.querySelectorAll("div.line")).map(function (el) {
+      return el.textContent;
+    });
+    const code = lines.join("\n").trim();
+    if (mermaidRe.test(code)) {
+      const pre = document.createElement("pre");
+      pre.className = "mermaid";
+      pre.style.background = "transparent";
+      pre.style.border = "none";
+      pre.style.textAlign = "center";
+      pre.textContent = code;
+      frag.replaceWith(pre);
+      targets.push(pre);
+    }
+  });
+  if (targets.length > 0) {
+    mermaid.initialize({ startOnLoad: false, theme: "dark" });
+    mermaid.run({ nodes: targets });
+  }
+})();
+</script>
+</body>
+</html>

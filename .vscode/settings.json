@@ -1,0 +1,14 @@
+{
+    "cortex-debug.openocdPath": "C:\\.Programy\\OpenOCD\\bin\\openocd.exe",
+    "files.associations": {
+        "*.hpp": "cpp",
+        "*.cpp": "cpp"
+    },
+    "files.eol": "\n",
+    "files.insertFinalNewline": true,
+    "files.trimFinalNewlines": true,
+    "files.trimTrailingWhitespace": true,
+    "C_Cpp.errorSquiggles": "enabled",
+    "cmake.buildDirectory": "${workspaceFolder}/out/App",
+    "cmake.sourceDirectory": "${workspaceFolder}"
+}

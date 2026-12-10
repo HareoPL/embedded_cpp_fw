@@ -1,0 +1,80 @@
+# Doxyfile — API & Architecture Documentation (embedded_cpp_fw)
+# Run locally: doxygen
+# Output:      out/docs/html/index.html
+
+PROJECT_NAME           = "embedded_cpp_fw"
+PROJECT_BRIEF          = "Portable C++20 Firmware Platform (Bare-Metal CMSIS, FreeRTOS, NVS, OTA)"
+OUTPUT_DIRECTORY       = out/docs
+CREATE_SUBDIRS         = NO
+OPTIMIZE_OUTPUT_FOR_C  = NO
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+AUTOLINK_SUPPORT       = YES
+USE_MDFILE_AS_MAINPAGE = README.md
+
+# Scope: project documentation, portable app/interfaces, and target drivers
+INPUT                  = .
+RECURSIVE              = YES
+FILE_PATTERNS          = *.hpp \
+                         *.h \
+                         *.cpp \
+                         *.md
+EXCLUDE                = out \
+                         build \
+                         third_party \
+                         tests \
+                         cmake \
+                         scripts \
+                         .git \
+                         .vscode \
+                         .devcontainer \
+                         .githooks \
+                         .github \
+                         AGENTS.md \
+                         CLAUDE.md \
+                         GEMINI.md \
+                         SECURITY.md \
+                         LICENSE
+EXCLUDE_PATTERNS       = */cmsis/* \
+                         */startup/* \
+                         */linker/*
+
+# Document public contracts intentionally (no forced boilerplate on private details)
+EXTRACT_ALL            = NO
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = NO
+EXTRACT_LOCAL_CLASSES  = NO
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+SHOW_INCLUDE_FILES     = YES
+SORT_MEMBER_DOCS       = YES
+
+# Strict documentation quality gate (breaks CI if doc tags drift from signatures)
+QUIET                  = YES
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_NO_PARAMDOC       = YES
+WARN_AS_ERROR          = YES
+
+# Preprocessor settings matching default NUCLEO-G474RE target
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+PREDEFINED             = STM32 \
+                         STM32G4 \
+                         STM32G474xx \
+                         STM32G474RETx
+
+# HTML output (compatible with doxygen-awesome-css applied in CI / GitHub Pages)
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FOOTER            = docs/doxygen_footer.html
+HTML_COLORSTYLE        = DARK
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+SEARCHENGINE           = YES
+
+# Keep output lean (no LaTeX, no mandatory Graphviz dependency for local Windows builds)
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO

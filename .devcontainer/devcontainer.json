@@ -1,0 +1,33 @@
+{
+    "name": "Embedded C++20 Firmware Builder",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "vscode",
+    "postCreateCommand": "git config core.hooksPath .githooks",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "ms-vscode.cpptools",
+                "ms-vscode.cmake-tools",
+                "marus25.cortex-debug",
+                "cschlosser.doxdocgen",
+                "bierner.markdown-mermaid"
+            ],
+            "settings": {
+                "cortex-debug.openocdPath": "/usr/bin/openocd",
+                "files.eol": "\n",
+                "files.insertFinalNewline": true,
+                "files.trimFinalNewlines": true,
+                "files.trimTrailingWhitespace": true,
+                "cmake.generator": "Ninja",
+                "cmake.sourceDirectory": "${workspaceFolder}",
+                "cmake.buildDirectory": "${workspaceFolder}/out/App",
+                "C_Cpp.default.cppStandard": "c++20",
+                "C_Cpp.default.cStandard": "c11",
+                "C_Cpp.default.compileCommands": "${workspaceFolder}/out/App/compile_commands.json",
+                "terminal.integrated.defaultProfile.linux": "bash"
+            }
+        }
+    }
+}

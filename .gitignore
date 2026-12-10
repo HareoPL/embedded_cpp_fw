@@ -1,0 +1,17 @@
+out/
+build/
+*.o
+*.d
+*.su
+*.elf
+*.bin
+*.map
+*.hex
+*.lss
+*.dmp
+*.tar
+*.tar.gz
+*.tgz
+*.sha256
+.doc/
+st-link_gdbserver_log.txt

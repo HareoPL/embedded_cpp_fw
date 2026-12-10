@@ -1,0 +1,15 @@
+# Normalize text line endings to LF across Windows and Linux CI
+* text=auto eol=lf
+
+# Keep shell scripts and hooks strictly LF
+*.sh text eol=lf
+.githooks/* text eol=lf
+
+# Exclude vendor/CMSIS/startup/third-party files from GitHub Linguist language stats
+targets/*/cmsis/** linguist-vendored
+targets/*/startup/** linguist-vendored
+third_party/** linguist-vendored
+*.svd linguist-vendored
+
+# Binary firmware artifacts
+*.bin filter=lfs diff=lfs merge=lfs -text

@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Lightweight pre-commit gate:
+# - checks staged files against firmware no-heap policy & file hygiene
+# - blocks leftover // TODO(mentor): / // HINT: / // REVIEW: on main/master
+#   (override temporarily with ALLOW_MENTOR_TODOS=1 git commit ...)
+
+STAGED_FILES=()
+while IFS= read -r -d '' file; do
+    STAGED_FILES+=("$file")
+done < <(git diff --cached --name-only --diff-filter=ACM -z)
+
+if [ "${#STAGED_FILES[@]}" -eq 0 ]; then
+    exit 0
+fi
+
+BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || echo '')"
+STRICT_FLAG=()
+if [[ "$BRANCH" == "main" || "$BRANCH" == "master" ]] && [ "${ALLOW_MENTOR_TODOS:-0}" != "1" ]; then
+    STRICT_FLAG=(--strict-mentor-tags)
+fi
+
+bash scripts/check_firmware_policy.sh "${STRICT_FLAG[@]}" "${STAGED_FILES[@]}"

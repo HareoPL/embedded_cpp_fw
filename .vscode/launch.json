@@ -1,0 +1,63 @@
+{
+    "configurations": [
+
+// for CMake
+        {
+            "name": "Cmake APP launch - STlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "./out/App/embedded_cpp_fw.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "servertype": "stlink",
+            "armToolchainPath": "C:\\.Programy\\Arm GNU Toolchain arm-none-eabi\\13.2 Rel1\\bin",
+            "device":"STM32G474RETx" ,
+            "svdFile": "${workspaceRoot}/STM32G474.svd",
+            "showDevDebugOutput": "raw",
+            "serverArgs":
+            [
+            // "-p", "61234",
+                // "-f", "${workspaceRoot}/st-link_gdbserver_log.txt",
+            "-l", "31",
+            "-v",
+            "-s",
+            "-i", "004800263331510733323639",
+            // "-el", "${workspaceRoot}\\src\\sys\\QSPI_25Q64.stldr",
+            "-m", "0",
+            "-k"
+            ],
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 5
+            }
+        },
+        {
+            "name": "Cmake APP attach - STlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "./out/App/embedded_cpp_fw.elf",
+            "request": "attach",
+            "type": "cortex-debug",
+            "runToEntryPoint": "main",
+            "servertype": "stlink",
+            "armToolchainPath": "C:\\.Programy\\Arm GNU Toolchain arm-none-eabi\\13.2 Rel1\\bin",
+            "device":"STM32G474RETx" ,
+            "svdFile": "${workspaceRoot}/STM32G474.svd",
+            "showDevDebugOutput": "raw",
+            "serverArgs":
+            [
+                // "-f", "${workspaceRoot}/st-link_gdbserver_log.txt",
+            "-l", "31",
+            "-v",
+            "-s",
+            "-i", "004800263331510733323639",
+            // "-el", "${workspaceRoot}\\src\\sys\\QSPI_25Q64.stldr",
+            "-m", "0",
+            "-k"
+            ],
+            "liveWatch": {
+                "enabled": true,
+                "samplesPerSecond": 5
+            }
+        }
+    ]
+}

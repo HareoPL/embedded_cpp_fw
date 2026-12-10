@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - "feat/**"
+  pull_request:
+
+jobs:
+  policy:
+    name: Firmware Policy & Hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run firmware policy check
+        run: |
+          mapfile -d '' FILES < <(git ls-files -z)
+          STRICT_FLAG=""
+          if [[ "${GITHUB_REF_NAME}" == "main" || "${GITHUB_REF_NAME}" == "master" ]]; then
+            STRICT_FLAG="--strict-mentor-tags"
+          fi
+          bash scripts/check_firmware_policy.sh ${STRICT_FLAG} "${FILES[@]}"
+
+  firmware-arm:
+    name: ARM Cortex-M4F Firmware (C++20)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build_type: [Debug, Release]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install ARM GNU Toolchain, CMake & Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake \
+            ninja-build \
+            gcc-arm-none-eabi \
+            libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-newlib
+
+      - name: Configure (${{ matrix.build_type }})
+        run: |
+          cmake \
+            -DTARGET=nucleo_g474re \
+            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+            -DENABLE_WERROR=ON \
+            -S . \
+            -B out/App-${{ matrix.build_type }} \
+            -G Ninja
+
+      - name: Build (${{ matrix.build_type }})
+        run: cmake --build out/App-${{ matrix.build_type }} --target embedded_cpp_fw
+
+      - name: Publish Firmware Size Summary
+        run: |
+          {
+            echo "### Firmware Size (${{ matrix.build_type }})"
+            echo '```text'
+            arm-none-eabi-size --format=berkeley out/App-${{ matrix.build_type }}/embedded_cpp_fw.elf
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build On-Target HW Tests (${{ matrix.build_type }})
+        if: matrix.build_type == 'Debug'
+        run: |
+          cmake \
+            -DTARGET=nucleo_g474re \
+            -DBUILD_HW_TESTS=ON \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DENABLE_WERROR=ON \
+            -S . \
+            -B out/HwTests \
+            -G Ninja
+          cmake --build out/HwTests --target hw_tests
+
+  host-tests:
+    name: Host-Native Unit Tests (GoogleTest C++20)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install CMake & Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake ninja-build g++
+
+      - name: Configure Host Tests
+        run: |
+          cmake \
+            -DBUILD_HOST_TESTS=ON \
+            -DENABLE_WERROR=ON \
+            -S . \
+            -B out/HostTests \
+            -G Ninja
+
+      - name: Build Host Tests
+        run: cmake --build out/HostTests
+
+      - name: Run Host Tests
+        run: ctest --test-dir out/HostTests --output-on-failure
+
+  docs:
+    name: API Documentation (Doxygen)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Doxygen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends doxygen curl
+
+      - name: Fetch doxygen-awesome-css (v2.5.0)
+        run: |
+          mkdir -p out/theme
+          curl -fsSL \
+            https://raw.githubusercontent.com/jothepro/doxygen-awesome-css/v2.5.0/doxygen-awesome.css \
+            -o out/theme/doxygen-awesome.css
+
+      - name: Build Doxygen Documentation (WARN_AS_ERROR=YES)
+        run: |
+          (cat Doxyfile; echo "HTML_EXTRA_STYLESHEET = out/theme/doxygen-awesome.css") | doxygen -
+
+      - name: Upload HTML Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doxygen-html
+          path: out/docs/html
+          retention-days: 7

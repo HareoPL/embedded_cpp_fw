@@ -311,6 +311,11 @@ embedded_cpp_fw/
 * [ ] **Stage 7 (`v2.0.0-bootloader`):** Portable Flash partitioning (`BOOT` 32 KB + `APP_ACTIVE` + `APP_OTA_STAGING` + `NVS` + `BOOT_STAGE`), `SCB->VTOR`, `.noinit` anti-brick recovery.
 * [ ] **Stage 8 (`v2.1.0-ota`):** Transport-agnostic OTA updates (App rollback + staged Bootloader self-update via `.RamFunc`).
 
+**Phase 4 — Secure Core Migration (Cortex-M4 → Cortex-M33 TrustZone)**
+* [ ] **Stage 9 (`v3.0.0-m33-port`):** Port to a Cortex-M33 board as a new `targets/<m33_board>/` with zero edits to `app/` and `interfaces/`.
+* [ ] **Stage 10 (`v3.1.0-trustzone`):** Secure / Non-secure split with keys and crypto behind `ICryptoService` / `IKeyStore`.
+* [ ] **Stage 11 (`v3.2.0-secure-boot`):** Hardware Root of Trust, secure boot, HW crypto + TRNG, hardware anti-rollback.
+
 ---
 
 ## Related Repositories

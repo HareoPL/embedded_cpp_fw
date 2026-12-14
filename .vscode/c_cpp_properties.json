@@ -1,7 +1,27 @@
 {
+    // cpptools picks the default configuration by exact name: "Win32" on Windows, "Linux" in the DevContainer.
+    // Both are the STM32 ARM firmware configurations - do not rename them.
     "configurations": [
         {
-            "name": "STM32-ARM (Windows)",
+            "name": "Host-Tests (Windows)",
+            "includePath": [
+                "${workspaceFolder}/third_party/etl/include",
+                "${workspaceFolder}/app/inc",
+                "${workspaceFolder}/interfaces",
+                "${workspaceFolder}/tests/host"
+            ],
+            "defines": [
+                "_DEBUG",
+                "UNIT_TEST"
+            ],
+            "compileCommands": "${workspaceFolder}/out/HostTests/compile_commands.json",
+            "compilerPath": "C:/.Programy/msys64/ucrt64/bin/g++.exe",
+            "cStandard": "c11",
+            "cppStandard": "c++20",
+            "intelliSenseMode": "windows-gcc-x64"
+        },
+        {
+            "name": "Win32",
             "includePath": [
                 "${workspaceFolder}/targets/nucleo_g474re/cmsis/Device/ST/STM32G4xx/Include",
                 "${workspaceFolder}/targets/nucleo_g474re/cmsis/Include",
@@ -24,25 +44,7 @@
             "intelliSenseMode": "windows-gcc-arm"
         },
         {
-            "name": "Win32-Tests",
-            "includePath": [
-                "${workspaceFolder}/third_party/etl/include",
-                "${workspaceFolder}/app/inc",
-                "${workspaceFolder}/interfaces",
-                "${workspaceFolder}/tests/host"
-            ],
-            "defines": [
-                "_DEBUG",
-                "UNIT_TEST"
-            ],
-            "compileCommands": "${workspaceFolder}/out/HostTests/compile_commands.json",
-            "compilerPath": "C:/.Programy/msys64/ucrt64/bin/g++.exe",
-            "cStandard": "c11",
-            "cppStandard": "c++20",
-            "intelliSenseMode": "windows-gcc-x64"
-        },
-        {
-            "name": "STM32-ARM (DevContainer Linux)",
+            "name": "Linux",
             "includePath": [
                 "${workspaceFolder}/targets/nucleo_g474re/cmsis/Device/ST/STM32G4xx/Include",
                 "${workspaceFolder}/targets/nucleo_g474re/cmsis/Include",
@@ -65,7 +67,7 @@
             "intelliSenseMode": "linux-gcc-arm"
         },
         {
-            "name": "Linux-Tests (DevContainer)",
+            "name": "Host-Tests (DevContainer)",
             "includePath": [
                 "${workspaceFolder}/third_party/etl/include",
                 "${workspaceFolder}/app/inc",

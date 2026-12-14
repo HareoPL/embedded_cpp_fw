@@ -46,6 +46,31 @@ Goal: split Flash cleanly for remote firmware updates (application and staged bo
 
 ---
 
+## Phase 4 — Secure Core Migration: Cortex-M4 → Cortex-M33 with TrustZone (Stages 9–11)
+
+Goal: show a real migration from a classic core to a security-capable core. STM32G474RE (Cortex-M4F) was chosen **deliberately** for Phases 1–3: it has no TrustZone, no hardware-isolated key storage and no immutable secure boot chain, so image verification, key handling and rollback protection are implemented in software and their limits stay visible. Phase 4 ports the firmware to an Armv8-M Mainline **Cortex-M33** MCU with **TrustZone** and proves the DIP architecture: only `targets/<target>/` (plus the new secure image) changes, while `app/`, `interfaces/` and `tests/host/` stay untouched.
+
+> **Decision Gate (before Stage 9):** select the Cortex-M33 MCU/board and the secure boot chain (vendor ROM secure boot, TF-M BL2 or MCUboot) and record them as an ADR, together with how signing keys are kept outside the repository.
+
+| Stage | Tag | Hardware / System Scope | Architecture & Portability Scope | Status |
+| --- | --- | --- | --- | --- |
+| **9. Cortex-M33 Port** | `v3.0.0-m33-port` | New self-contained `targets/<m33_board>/` (Armv8-M flags, startup, linker, CMSIS, clock/GPIO/UART/Flash drivers), CI matrix building both targets | Zero edits to `app/`, `interfaces/` and `tests/host/` (verified with `git diff --stat` per directory); same host `CTest` suite green; flash/RAM footprint compared with STM32G474RE | Planned |
+| **10. TrustZone Split** | `v3.1.0-trustzone` | Secure / Non-secure partitioning (SAU/IDAU, vendor security controller), Secure image with Non-Secure-Callable veneers (`-mcmse`, `cmse_nonsecure_entry`), MPU in both worlds | Keys and crypto live only in the Secure world behind `ICryptoService` / `IKeyStore` contracts; the Non-secure application calls them through `interfaces/` like any other port | Planned |
+| **11. Hardware Root of Trust & Secure Boot** | `v3.2.0-secure-boot` | Immutable secure boot chain, hardware crypto accelerator (hash / public-key) and TRNG, device-unique keys, hardware-backed anti-rollback counter, debug port lockdown via product lifecycle state | Phase 3 OTA protocol and `ImageHeader` reused unchanged; only the `IImageVerifier` / `IKeyStore` implementations are swapped; signature verification and boot time measured against the software variant from Stage 7 | Planned |
+
+### Why migrate: Cortex-M4 (Phases 1–3) vs Cortex-M33 with TrustZone (Phase 4)
+
+| Security Concern | STM32G474RE (Cortex-M4F) | Cortex-M33 with TrustZone |
+| --- | --- | --- |
+| Root of Trust | Own bootloader in write-protected Flash (WRP) + readout protection (RDP); no isolation from application code | Immutable boot chain anchored in hardware |
+| Image verification | `CRC-32` (integrity only) -> software `SHA-256 + Ed25519/ECDSA` | Hardware hash and public-key acceleration |
+| Key storage | Public key in Flash, protected only by RDP/WRP | Keys isolated in the Secure world, device-unique key derivation |
+| Isolation | MPU only, single security domain | SAU + security controller + MPU, Secure / Non-secure worlds |
+| Anti-rollback | Version counter in NVS (software) | Hardware-backed monotonic counter |
+| EU CRA relevance | Limitations documented in the risk assessment | Stronger mitigations for Annex I Part I (integrity, protection from unauthorised access) |
+
+---
+
 ## Preliminary Portable Flash Partition Layout (STM32G474RE — 512 KB Dual-Bank)
 
 STM32G474RE operates by default in **Dual-Bank mode (`DBANK = 1`, RM0440)**: two independent 256 KB banks with **2 KB erase pages** (4 KB in Single-Bank mode) and **8-byte double-word writes**. Placing writable partitions in **Bank 2** leverages hardware **Read-While-Write (RWW)** so code executing in Bank 1 does not stall during NVS or OTA writes.

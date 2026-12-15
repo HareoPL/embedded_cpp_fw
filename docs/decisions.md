@@ -16,14 +16,14 @@ Krótki rejestr kluczowych, trudnych do odwrócenia decyzji architektonicznych p
 
 ---
 
-## ADR-02: Podzbiór freestanding STL na start + ETL od etapu UART/buforów
+## ADR-02: Podzbiór freestanding STL + ETL zintegrowany w bazowym szablonie projektu
 
 - **Status:** Zatwierdzona
-- **Kontekst:** Standardowa biblioteka C++ (STL) domyślnie zakłada istnienie sterty dla kontenerów takich jak `std::vector` czy `std::string`, a nie zawiera deterministycznych struktur jak `circular_buffer`.
+- **Kontekst:** Standardowa biblioteka C++ (STL) domyślnie zakłada istnienie sterty dla kontenerów takich jak `std::vector` czy `std::string`, a nie zawiera deterministycznych struktur jak `circular_buffer`. Z kolei włączenie **ETL** już w bazowym szablonie repozytorium pozwala od Etapu 1 spójnie korzystać z `etl::expected` (obsługa błędów bez wyjątków) i nie przepisywać API sterowników w późniejszych etapach.
 - **Decyzja:**
-  - W etapach 0–3a korzystamy wyłącznie z bezpiecznego podzbioru *freestanding* STL (`<cstdint>`, `<array>`, `<span>`, `<string_view>`, `<type_traits>`, `<bit>`, `<atomic>`).
-  - Od etapu 3b (UART IRQ) dołączamy **ETL (Embedded Template Library)** jako bibliotekę header-only z `etl_profile.h` (`#define ETL_NO_EXCEPTIONS`).
-- **Konsekwencje:** Pojemności wszystkich buforów i kolejek są znane w czasie kompilacji; brak ukrytych wywołań `malloc`.
+  - Korzystamy z bezpiecznego podzbioru *freestanding* STL (`<cstdint>`, `<array>`, `<span>`, `<string_view>`, `<type_traits>`, `<bit>`, `<atomic>`) w parze z **ETL (Embedded Template Library)** jako submodułem header-only w `third_party/etl/`.
+  - Profile konfiguracyjne rozdzielamy na środowisko docelowe (`targets/<target>/config/etl_profile.h` z `ETL_NO_STD_OSTREAM`, `ETL_NO_STD_MUTEX`, `ETL_LOG_ERRORS`) oraz testy hosta (`tests/host/etl_profile.h` z `ETL_IN_UNIT_TEST`, `ETL_LOG_ERRORS`, `ETL_VERBOSE_ERRORS`). W obu profilach wyjątki ETL pozostają wyłączone (brak `ETL_THROW_EXCEPTIONS`, weryfikowane przez `static_assert(!etl::traits::using_exceptions)`).
+- **Konsekwencje:** Pojemności wszystkich buforów i kolejek są znane w czasie kompilacji, asercje ETL kierują błędy do `etl::error_handler` zamiast ciężkiego `assert()`/`fprintf()` z `newlib-nano`, a narzut Flash/RAM wynosi 0 B dla nieużywanych nagłówków.
 
 ---
 

@@ -72,12 +72,12 @@ Repozytorium i konfigurację builda inicjuje samodzielnie użytkownik.
 - **Zalecane flagi linkera:** `--specs=nano.specs --specs=nosys.specs -Wl,--gc-sections`.
 
 ### Biblioteki C++ bez dynamicznej alokacji
-- **Etapy 0–3a (start):** wyłącznie podzbiór *freestanding* STL bez alokacji dynamicznej:
+- **Podzbiór *freestanding* STL (bez alokacji dynamicznej):**
   - `<cstdint>`, `<cstddef>`, `<array>`, `<span>`, `<string_view>`, `<type_traits>`, `<bit>`, `<limits>`, `<optional>`, `<atomic>`.
   - Uwaga przy `-fno-exceptions`: unikaj metod rzucających wyjątki (np. używaj `operator[]` z jawną kontrolą zakresu zamiast `.at()`, sprawdzaj `has_value()` przed dereferencją `std::optional` zamiast `.value()`).
-- **Od Etapu 3b (UART IRQ i bufory):** **ETL (Embedded Template Library, `etlcpp`)**:
-  - Biblioteka header-only z deterministycznymi kontenerami o pojemności znanej w czasie kompilacji (`etl::circular_buffer`, `etl::vector`, `etl::string`, `etl::delegate`, `etl::expected`).
-  - Wymaga pliku konfiguracyjnego `etl_profile.h` z `#define ETL_NO_EXCEPTIONS` (oraz świadomie skonfigurowaną obsługą błędów/asercji `ETL_ASSERT`).
+- **ETL (Embedded Template Library, `etlcpp` w `third_party/etl/` — dostępna od bazowego template'u):**
+  - Biblioteka header-only z deterministycznymi kontenerami i typami o pojemności znanej w czasie kompilacji (`etl::expected`, `etl::circular_buffer`, `etl::vector`, `etl::string`, `etl::delegate`).
+  - Konfigurowana przez `targets/<target>/config/etl_profile.h` (MCU) oraz `tests/host/etl_profile.h` (Host): wyjątki wyłączone (brak `ETL_THROW_EXCEPTIONS`), błędy kierowane do `etl::error_handler` (`ETL_LOG_ERRORS`) zamiast `assert()`/`fprintf()`.
 - **Kategoryczny zakaz w całym projekcie:** `new`, `delete`, `malloc`, `free`, `<iostream>`, `<vector>`, `<string>`, `<map>`, `std::shared_ptr` i wszelkich komponentów używających sterty (*heap*).
 
 ---

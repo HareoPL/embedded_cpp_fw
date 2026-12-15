@@ -15,6 +15,10 @@
 
 #include <cstdint>
 
+#include <etl/circular_buffer.h>
+#include <etl/expected.h>
+#include <etl/platform.h>
+
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
@@ -116,6 +120,32 @@ TEST_F(TemplateLedServiceFixture, StartsOffAndAlternatesPinLevelOnEachToggle) {
 
     sut_.toggle();
     EXPECT_FALSE(sut_.is_on());
+}
+
+// ============================================================================
+// 4. ETL Profile & Zero-Exception Smoke Test
+// ============================================================================
+
+TEST(TemplateEtlTest, UsesNonThrowingProfileAndFixedCapacityContainers) {
+    static_assert(!etl::traits::using_exceptions, "ETL exceptions must stay disabled");
+    static_assert(etl::traits::using_cpp20, "Host tests must compile in C++20 mode");
+
+    etl::circular_buffer<std::uint8_t, 4U> ring{};
+    ring.push(0xAAU);
+    ring.push(0x55U);
+
+    ASSERT_EQ(ring.size(), 2U);
+    EXPECT_EQ(ring.front(), 0xAAU);
+    ring.pop();
+    EXPECT_EQ(ring.front(), 0x55U);
+
+    const etl::expected<std::uint32_t, int> ok_result{170'000'000U};
+    const etl::expected<std::uint32_t, int> err_result{etl::unexpected<int>{-1}};
+
+    ASSERT_TRUE(ok_result.has_value());
+    EXPECT_EQ(ok_result.value(), 170'000'000U);
+    EXPECT_FALSE(err_result.has_value());
+    EXPECT_EQ(err_result.error(), -1);
 }
 
 } // namespace

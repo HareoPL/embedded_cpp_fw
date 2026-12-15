@@ -45,6 +45,7 @@ endif()
 set(TARGET_INCLUDE_DIRS
     "${TARGET_DIR}"
     "${TARGET_DIR}/drivers/inc"
+    "${TARGET_DIR}/config"
 )
 
 set(TARGET_SYSTEM_INCLUDE_DIRS

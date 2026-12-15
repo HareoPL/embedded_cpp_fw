@@ -8,7 +8,9 @@
                 "${workspaceFolder}/third_party/etl/include",
                 "${workspaceFolder}/app/inc",
                 "${workspaceFolder}/interfaces",
-                "${workspaceFolder}/tests/host"
+                "${workspaceFolder}/tests/host",
+                "${workspaceFolder}/out/Docker/HostTests/_deps/googletest-src/googletest/include",
+                "${workspaceFolder}/out/Docker/HostTests/_deps/googletest-src/googlemock/include"
             ],
             "defines": [
                 "_DEBUG",
@@ -29,7 +31,9 @@
                 "${workspaceFolder}/app/inc",
                 "${workspaceFolder}/interfaces",
                 "${workspaceFolder}/targets/nucleo_g474re",
-                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc"
+                "${workspaceFolder}/targets/nucleo_g474re/config",
+                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc",
+                "${workspaceFolder}/tests/hw"
             ],
             "defines": [
                 "STM32",
@@ -52,7 +56,9 @@
                 "${workspaceFolder}/app/inc",
                 "${workspaceFolder}/interfaces",
                 "${workspaceFolder}/targets/nucleo_g474re",
-                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc"
+                "${workspaceFolder}/targets/nucleo_g474re/config",
+                "${workspaceFolder}/targets/nucleo_g474re/drivers/inc",
+                "${workspaceFolder}/tests/hw"
             ],
             "defines": [
                 "STM32",
@@ -72,7 +78,9 @@
                 "${workspaceFolder}/third_party/etl/include",
                 "${workspaceFolder}/app/inc",
                 "${workspaceFolder}/interfaces",
-                "${workspaceFolder}/tests/host"
+                "${workspaceFolder}/tests/host",
+                "${workspaceFolder}/out/Docker/HostTests/_deps/googletest-src/googletest/include",
+                "${workspaceFolder}/out/Docker/HostTests/_deps/googletest-src/googlemock/include"
             ],
             "defines": [
                 "_DEBUG",

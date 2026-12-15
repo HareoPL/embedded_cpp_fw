@@ -15,6 +15,10 @@
 
 #include <cstdint>
 
+#include <etl/circular_buffer.h>
+#include <etl/expected.h>
+#include <etl/platform.h>
+
 namespace {
 
 // STM32G474xx Category 3 device ID in DBGMCU->IDCODE[11:0] (RM0440)
@@ -31,6 +35,18 @@ void test_reset_clock_is_hsi16(hw_test::TestContext& ctx) {
     HW_EXPECT(ctx, sws == RCC_CFGR_SWS_HSI);
 }
 
+void test_etl_bare_metal_profile(hw_test::TestContext& ctx) {
+    static_assert(!etl::traits::using_exceptions, "ETL exceptions must stay disabled on MCU");
+    static_assert(etl::traits::using_cpp20, "MCU firmware must compile in C++20 mode");
+
+    etl::circular_buffer<std::uint8_t, 4U> ring{};
+    ring.push(0x42U);
+
+    const etl::expected<std::uint8_t, int> res{ring.front()};
+    HW_EXPECT(ctx, res.has_value());
+    HW_EXPECT(ctx, res.value() == 0x42U);
+}
+
 } // namespace
 
 // Global summary inspected in Cortex-Debug Live Watch
@@ -42,6 +58,7 @@ int main() {
 
     runner.run("mcu_device_id_is_stm32g474", test_mcu_device_id);
     runner.run("reset_sysclk_is_hsi16", test_reset_clock_is_hsi16);
+    runner.run("etl_bare_metal_profile", test_etl_bare_metal_profile);
 
     while (true) {
         __NOP();

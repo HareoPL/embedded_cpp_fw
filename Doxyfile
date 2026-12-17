@@ -34,7 +34,9 @@ EXCLUDE                = out \
                          CLAUDE.md \
                          GEMINI.md \
                          SECURITY.md \
-                         LICENSE
+                         LICENSE \
+                         docs/cpp_notes.md \
+                         docs/cpp_best_practices.md
 EXCLUDE_PATTERNS       = */cmsis/* \
                          */startup/* \
                          */linker/*

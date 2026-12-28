@@ -156,6 +156,7 @@ Aby projekt prezentował nie tylko składnię C++ i bare-metal, ale też dojrza�
      - Komentujemy wyłącznie publiczne kontrakty w nagłówkach `.hpp` (`interfaces/`, `targets/*/drivers/inc/`, `app/inc/`) stylem `///` — nie powielamy komentarzy w `.cpp`.
      - Skupiamy się na kontrakcie, a nie oczywistościach: `@brief`, `@param`, `@return`, warunki wstępne/końcowe (`@pre`, `@post`), bezpieczeństwo przerwań (ISR-safe / non-ISR-safe), czy operacja blokuje oraz odniesienie do `RM0440` (np. `@note Uses atomic BSRR write (RM0440)`).
      - `Doxyfile` ma ustawione `WARN_AS_ERROR = YES`, dzięki czemu CI wyłapuje rozjechane parametry i błędy dokumentacji.
+     - **Podział pracy przy Doxygenie:** Mentor **nie** wpisuje przypomnień o komentarzach Doxygen w `// TODO(mentor):` — dokumentację `///` w nagłówkach `.hpp` dopisuje sam Mentor na samym końcu, po ukończeniu i przejrzeniu kodu użytkownika.
 2. **Czysta historia Git i lekkie bramki:**
    - **Conventional Commits:** prefiksy `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`.
    - **Czysty `main`:** przed commitem zamykającym etap usuwaj robocze komentarze `// TODO(mentor):` i `// HINT:` z ukończonych plików źródłowych.
@@ -165,6 +166,12 @@ Aby projekt prezentował nie tylko składnię C++ i bare-metal, ale też dojrza�
 3. **Testy jednostkowe (Host GoogleTest + MCU on-target):**
    - **Host (`tests/host/`, `-DBUILD_HOST_TESTS=ON`):** warstwa `app/` nie zawiera `#include "stm32g4xx.h"` i jest testowana natywnym `g++` (C++20) przez **GoogleTest + GoogleMock** (`ctest`).
    - **MCU (`tests/hw/`, `-DBUILD_HW_TESTS=ON`):** testy rejestrów i sterowników na płytce NUCLEO-G474RE przez bezstertowy `hw_test::Runner` (bez GoogleTest, bo ten wymaga sterty).
+   - **Testy mutacyjne (obowiązkowa część projektowania testów):** test uznajemy za gotowy dopiero, gdy wykryje celowo wprowadzony błąd w testowanym kodzie.
+     - Projektując testy, Mentor proponuje konkretne mutanty, np. `>=` → `>`, `now - last >= period` → `now >= last + period`, pominięta aktualizacja stanu, usunięty warunek brzegowy (`period == 0`).
+     - Cykl: zielone testy → jeden mutant naraz → testy muszą być czerwone → przywrócenie poprawnego kodu → ponownie zielone.
+     - Mutant, który przeżył, oznacza brakujący przypadek testowy (chyba że jest równoważny, czyli nie zmienia zachowania — wtedy uzasadnij to krótko).
+     - Mutacje w kodzie produkcyjnym wprowadza użytkownik (Mentor tylko na wyraźną prośbę i cofa je po sprawdzeniu); zmutowany kod ani komentarze z mutantami w kodzie produkcyjnym nie trafiają do commita.
+     - **Dokumentowanie:** nad testem, który wykrywa mutanta, dodaj komentarz `// Mutanty wykrywane:` z listą zmian (`oryginał` -> `mutant`), opisując zmianę, a nie numer linii. Wpisuj tylko mutanty faktycznie zaobserwowane jako czerwone; mutanty, które przeżyły, notuj z uzasadnieniem.
 4. **CI w GitHub Actions (`.github/workflows/ci.yml`):**
    - Uruchamiane przy każdym `push` i `pull_request` w dwóch niezależnych zadaniach (*jobs*):
      - **firmware-arm:** cross-kompilacja `arm-none-eabi-g++` z `-DENABLE_WERROR=ON` (zero ostrzeżeń) oraz wypisanie rozmiaru Flash/RAM (`arm-none-eabi-size`).
@@ -183,3 +190,4 @@ Aby projekt prezentował nie tylko składnię C++ i bare-metal, ale też dojrza�
    - sprawdź styl C++20 i OOP (enkapsulacja, `const`, brak sterty, bezpieczeństwo typów, DIP),
    - naprowadź pytaniem zamiast podawać gotową poprawkę.
 4. Po każdym domkniętym etapie zaproponuj krótkie podsumowanie poznanych konstrukcji C++20 i zapytaj, czy przechodzimy do kolejnego etapu.
+5. **Notatki z nauki (`docs/cpp_notes.md` — symlink do vaultu Obsidiana):** zapisuj nowe zagadnienia w stylu **Obsidian Flavored Markdown** (tabele C vs C++20, callouty `> [!tip]` / `> [!warning]` / `> [!danger]`, podświetlenia `==...==`, diagramy Mermaid), a przykłady kodu ilustrujące dane zagadnienie umieszczaj w zwijanych blokach `> [!example]-`.

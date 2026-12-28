@@ -58,7 +58,7 @@ sequenceDiagram
 | **Peripherals & Buses** | `RCC`/`PWR`/`FLASH` (HSE 24 MHz -> PLL 170 MHz, Boost Mode), `SysTick`, `GPIO` (`BSRR`), `LPUART1` (VCP), `DMA1` + `DMAMUX1` |
 | **Build & Toolchain** | CMake >= 3.20 + Ninja + `arm-none-eabi-g++` (GCC 13+), VS Code Dev Container (`.devcontainer/`), GitHub Actions CI |
 | **Verification** | Host (**GoogleTest + GoogleMock** via `CTest`), zero-heap on-target MCU runner (`tests/hw/`), Doxygen (`WARN_AS_ERROR=YES`) |
-| **Status** | Active Development (Stage 0 complete: toolchain, multi-target layout, CI, Dev Container, test templates) |
+| **Status** | Active Development (Stages 0–2 complete: toolchain, 170 MHz clocks, `GpioPin` + `Blinker` on `LD2`) |
 
 ---
 
@@ -292,12 +292,12 @@ embedded_cpp_fw/
 
 ### Delivered
 * [x] **Stage 0:** Multi-target `targets/nucleo_g474re/` layout, CMake/Ninja C++20 bare-metal toolchain, Dev Container, Git hooks, GitHub Actions CI, Doxygen (`WARN_AS_ERROR`), GoogleTest/GoogleMock host template, and zero-heap MCU test runner.
+* [x] **Stage 1 (`v0.1.0-clocks`):** `SystemInit` (FPU enable), HSE 24 MHz -> PLL 170 MHz (Range 1 Boost, 4 Flash WS), `SysTick` 1 ms.
+* [x] **Stage 2 (`v0.2.0-led`):** `GpioPin` driver (`LD2` `PA5`, `BSRR`), `IOutputPin` DIP contract, portable `Blinker` + host GoogleMock tests.
 
 ### Planned (Full Roadmap: [docs/ROADMAP.md](docs/ROADMAP.md))
 
 **Phase 1 — Bare-Metal C++20 Foundation**
-* [ ] **Stage 1 (`v0.1.0-clocks`):** `SystemInit` (FPU enable), HSE 24 MHz -> PLL 170 MHz (Range 1 Boost, 4 Flash WS), `SysTick` 1 ms.
-* [ ] **Stage 2 (`v0.2.0-led`):** `GpioPin` driver (`LD2` `PA5`, `BSRR`), `IOutputPin` DIP contract, portable `Blinker` + host GoogleMock tests.
 * [ ] **Stage 3a (`v0.3.0-lpuart-polling`):** `LPUART1` polling TX/RX (`std::span`, `constexpr` BRR, `enum class` errors).
 * [ ] **Stage 3b (`v0.4.0-lpuart-irq`):** `LPUART1` IRQ + **ETL** `etl::circular_buffer` + RAII `InterruptGuard`.
 * [ ] **Stage 3c (`v0.5.0-lpuart-dma`):** `LPUART1` + `DMA1` + `DMAMUX1` + `__DMB()` memory barriers.

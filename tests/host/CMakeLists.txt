@@ -35,3 +35,8 @@ endfunction()
 add_host_gtest(template_gtest
     template_gtest.cpp
 )
+
+add_host_gtest(blinker_gtest
+    blinker_gtest.cpp
+    "${CMAKE_SOURCE_DIR}/app/src/blinker.cpp"
+)

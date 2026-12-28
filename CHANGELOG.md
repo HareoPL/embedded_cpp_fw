@@ -6,6 +6,25 @@ and commits follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
+### Added
+- `IOutputPin` hardware contract (`interfaces/`) and bare-metal CMSIS `GpioPin` driver with atomic `BSRR` writes.
+- Portable non-blocking `Blinker` (`app/`) driving `LD2` (`PA5`) from the 1 ms `SysTick` timebase.
+- GoogleTest + GoogleMock suite for `Blinker`, verified with manual mutation testing.
+- `ADR-08` (virtual interface vs C++20 concept) and mutation testing rules in `AGENTS.md`.
+
+### Removed
+- `docs/cpp_notes.md` is no longer tracked (local symlink to personal notes).
+
+## [0.1.0] - 2026-12-17
+
+### Added
+- 170 MHz PLL clock configuration (HSE 24 MHz, Boost Mode, 4 Flash wait states) and 1 ms `SysTick` timebase.
+- ETL submodule with MCU and host profiles.
+
+## [0.0.2] - 2026-12-15
+
 ### Added
 - Project guidance (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`) for mentor-driven bare-metal C++20 development.
 - CMake + Ninja + `arm-none-eabi-g++` C++20 bare-metal build configuration with host-native test target (`-DBUILD_HOST_TESTS=ON`).

@@ -12,9 +12,16 @@
 #include "main.hpp"
 #include "clock.hpp"
 #include "systick.hpp"
+#include "gpio_pin.hpp"
+#include "blinker.hpp"
 
 namespace clk = drivers::clock;
 namespace sysTick = drivers::systick;
+namespace gpio = drivers::gpio;
+
+constexpr gpio::Port kLd2Port{gpio::Port::A};
+constexpr std::uint8_t kLd2Pin{5U};
+constexpr std::uint32_t kLd2ToggleDelay{1000U};
 
 int main()
 {
@@ -36,12 +43,13 @@ int main()
         }
     }
 
-    sysTick::delay_ms(5000);
+    gpio::GpioPin ld2{kLd2Port, kLd2Pin};
+    app::Blinker ld2_blinker{ld2, kLd2ToggleDelay};
 
     /* Loop forever */
     while (true)
     {
-        __NOP();
+        ld2_blinker.update(sysTick::now_ms());
     }
 
 }

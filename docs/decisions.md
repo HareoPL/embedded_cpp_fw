@@ -83,3 +83,16 @@ Krótki rejestr kluczowych, trudnych do odwrócenia decyzji architektonicznych p
   - **Integralność i gotowość kryptograficzna:** każdy obraz posiada stały 64-bajtowy `ImageHeader` (`static_assert`, `magic`, `target_id`, SemVer + Git SHA, rozmiar, suma kontrolna) generowany przez `tools/pack_image.py` i weryfikowany przez abstrakcję `IImageVerifier` (na start sprzętowy `CRC-32` STM32G4, gotowy do podmiany na `SHA-256 + Ed25519/ECDSA`).
   - **Niezawodność i diagnostyka:** kontrakt `IWatchdog` (task-aware `IWDG` od Etapu 5 + jawne odświeżanie między stronami Flash w Bootloaderze/OTA), Boot Banner z przyczyną resetu (`RCC->CSR`) oraz zrzut `HardFault` (`PC`/`LR`/`CFSR`) do pamięci `.noinit`.
 - **Konsekwencje:** Protokół OTA i weryfikator obrazu są testowalne w 100% w GoogleTest (w tym symulacja utraty pakietów i zaniku zasilania), a wdrożenie podpisu kryptograficznego w przyszłości nie wymaga zmiany logiki transportu.
+
+---
+
+## ADR-08: Kontrakt `IOutputPin` jako interfejs z metodami wirtualnymi zamiast *C++20 concept*
+
+- **Status:** Zatwierdzona (Etap 2; porównanie z *concepts* wracamy w Etapie 3c)
+- **Kontekst:** `app::Blinker` musi sterować pinem bez zależności od CMSIS i dawać się testować na hoście. Rozważane były dwa warianty DIP: polimorfizm dynamiczny (klasa abstrakcyjna) oraz statyczny (szablon `Blinker<Pin>` ograniczony *concept*).
+- **Decyzja:**
+  - `interfaces::io::IOutputPin` to klasa abstrakcyjna z metodami `virtual ... noexcept`; `Blinker` przechowuje referencję `IOutputPin&` wstrzykiwaną w konstruktorze.
+  - `drivers::gpio::GpioPin` implementuje interfejs i jest oznaczony `final`; testy hosta podstawiają `MockOutputPin` (GoogleMock).
+- **Konsekwencje:**
+  - Zyski: `Blinker` jest zwykłą klasą z implementacją w `.cpp`, mockowanie przez `MOCK_METHOD` jest bezpośrednie, a implementację pinu można podmienić w czasie działania programu.
+  - Koszty: `vtable` we Flash, wskaźnik na `vtable` w każdym obiekcie pinu i wywołanie pośrednie z `Blinker` (bez LTO kompilator zwykle go nie zdewirtualizuje mimo `final`). Przy przełączaniu LED co setki milisekund koszt czasowy jest pomijalny; dla ścieżek krytycznych czasowo decyzję należy ocenić osobno.

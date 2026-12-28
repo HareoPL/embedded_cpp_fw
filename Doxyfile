@@ -36,7 +36,8 @@ EXCLUDE                = out \
                          SECURITY.md \
                          LICENSE \
                          docs/cpp_notes.md \
-                         docs/cpp_best_practices.md
+                         docs/cpp_best_practices.md \
+                         docs/gdb_notes.md
 EXCLUDE_PATTERNS       = */cmsis/* \
                          */startup/* \
                          */linker/*

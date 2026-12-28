@@ -156,6 +156,7 @@ Aby projekt prezentował nie tylko składnię C++ i bare-metal, ale też dojrza�
      - Komentujemy wyłącznie publiczne kontrakty w nagłówkach `.hpp` (`interfaces/`, `targets/*/drivers/inc/`, `app/inc/`) stylem `///` — nie powielamy komentarzy w `.cpp`.
      - Skupiamy się na kontrakcie, a nie oczywistościach: `@brief`, `@param`, `@return`, warunki wstępne/końcowe (`@pre`, `@post`), bezpieczeństwo przerwań (ISR-safe / non-ISR-safe), czy operacja blokuje oraz odniesienie do `RM0440` (np. `@note Uses atomic BSRR write (RM0440)`).
      - `Doxyfile` ma ustawione `WARN_AS_ERROR = YES`, dzięki czemu CI wyłapuje rozjechane parametry i błędy dokumentacji.
+     - **Uwaga na pliki `.md`:** Doxygen parsuje też wszystkie notatki Markdown spoza `EXCLUDE` — unikaj `<...>` poza blokami kodu i wzorów LaTeX (`$...$`), a notatki pisane jak surowe skrypty dodawaj do `EXCLUDE`. Po dodaniu lub edycji `.md` i przed zamknięciem etapu sprawdź lokalnie `doxygen Doxyfile` (przerywa na pierwszym błędzie, więc powtarzaj do skutku).
      - **Podział pracy przy Doxygenie:** Mentor **nie** wpisuje przypomnień o komentarzach Doxygen w `// TODO(mentor):` — dokumentację `///` w nagłówkach `.hpp` dopisuje sam Mentor na samym końcu, po ukończeniu i przejrzeniu kodu użytkownika.
 2. **Czysta historia Git i lekkie bramki:**
    - **Conventional Commits:** prefiksy `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `build:`, `ci:`.

@@ -64,7 +64,7 @@ W plikach źródłowych `.cpp` stałe pomocnicze i funkcje używane wyłącznie 
 
 ### 5. Dwustopniowy rozbieg zegara 16 MHz → 85 MHz → 170 MHz (`RM0440`)
 
-Pobór prądu rdzenia CMOS rośnie proporcjonalnie do częstotliwości ($P \propto f \cdot V^2$). Nagły przeskok w jednym cyklu z 16 MHz (HSI16) na 170 MHz (>10× skok obciążenia) może spowodować chwilowy przysiad napięcia regulatora `VCORE` (*voltage undershoot*).
+Pobór prądu rdzenia CMOS rośnie proporcjonalnie do częstotliwości (P ∝ f·V²). Nagły przeskok w jednym cyklu z 16 MHz (HSI16) na 170 MHz (>10× skok obciążenia) może spowodować chwilowy przysiad napięcia regulatora `VCORE` (*voltage undershoot*).
 
 **Procedura z `RM0440` dla przełączania `SYSCLK > 80 MHz`:**
 1. Przed przełączeniem źródła `SW` na PLL ustawiamy dzielnik AHB `HPRE = /2` (szyna CPU pracuje na `85 MHz`).
